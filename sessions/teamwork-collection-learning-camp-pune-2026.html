@@ -790,19 +790,24 @@ Never close or resolve the work item. Do not put credentials, active exploit det
       var capEl = lightbox.querySelector('.lightbox__caption');
       var closeEl = lightbox.querySelector('.lightbox__close');
       var previousOverflow = '';
+      var lastFocused = null;
 
       function openPreview(src, alt, caption) {
+        lastFocused = document.activeElement;
         imgEl.setAttribute('src', src);
         imgEl.setAttribute('alt', alt || '');
         capEl.textContent = caption || '';
         lightbox.setAttribute('open', '');
         previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
+        if (closeEl) closeEl.focus();
       }
       function closePreview() {
+        if (!lightbox.hasAttribute('open')) return;
         lightbox.removeAttribute('open');
         imgEl.removeAttribute('src');
         document.body.style.overflow = previousOverflow;
+        if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
       }
 
       Array.prototype.forEach.call(document.querySelectorAll('[data-lightbox="true"]'), function (link) {
@@ -817,7 +822,9 @@ Never close or resolve the work item. Do not put credentials, active exploit det
       if (closeEl) closeEl.addEventListener('click', closePreview);
       lightbox.addEventListener('click', function (event) { if (event.target === lightbox) closePreview(); });
       document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && lightbox.hasAttribute('open')) closePreview();
+        if (!lightbox.hasAttribute('open')) return;
+        if (event.key === 'Escape') { closePreview(); return; }
+        if (event.key === 'Tab') { event.preventDefault(); if (closeEl) closeEl.focus(); }
       });
     }());
   </script>

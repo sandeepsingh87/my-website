@@ -89,6 +89,9 @@ export default function QeLabApp() {
   const [audit, setAudit] = useState([]);
   const toastTimer = useRef(null);
   const auditSeq = useRef(0);
+  const menuButtonRef = useRef(null);
+  const drawerRef = useRef(null);
+  const drawerCloseRef = useRef(null);
 
   useEffect(() => {
     document.title = `${TITLES[activeView]} · Testing Lab`;
@@ -120,11 +123,34 @@ export default function QeLabApp() {
 
   useEffect(() => {
     if (!menuOpen) return undefined;
+    const trigger = menuButtonRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    drawerCloseRef.current?.focus();
     function onKey(event) {
-      if (event.key === 'Escape') setMenuOpen(false);
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const nodes = drawerRef.current?.querySelectorAll('a[href], button:not([disabled])');
+      if (!nodes || !nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus({ preventScroll: true });
+    };
   }, [menuOpen]);
 
   const filteredOrders = useMemo(() => {
@@ -272,6 +298,7 @@ export default function QeLabApp() {
   return (
     <div className={`app-shell ${theme}`} {...tid('app-shell-qe01')}>
       <a className="skip-link" href="#main-workspace" {...tid('lnk-skip-main')}>Skip to content</a>
+      <h1 className="sr-only">Testing Lab</h1>
       <header className="topbar" {...tid('hdr-topbar-a1')}>
         <a
           className="brand"
@@ -320,18 +347,20 @@ export default function QeLabApp() {
           >
             <Sparkles size={18} aria-hidden="true" />
           </button>
-          <a className="link-button" href="../index.html" {...tid('lnk-main-site')}>Main site <ExternalLink size={15} aria-hidden="true" /></a>
-          <button className="icon-button mobile-only" onClick={() => setMenuOpen(true)} aria-label="Open menu" {...tid('btn-menu-open')}>
+          <a className="link-button" href="/" {...tid('lnk-main-site')}>Main site <ExternalLink size={15} aria-hidden="true" /></a>
+          <button ref={menuButtonRef} className="icon-button mobile-only" onClick={() => setMenuOpen(true)} aria-label="Open menu" {...tid('btn-menu-open')}>
             <Menu size={20} aria-hidden="true" />
           </button>
         </div>
       </header>
 
       {menuOpen && (
-        <div className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile menu" {...tid('dlg-mobile-menu')}>
+        <>
+        <div className="drawer-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+        <div ref={drawerRef} className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile menu" {...tid('dlg-mobile-menu')}>
           <div className="drawer-head">
             <strong>Testing Lab</strong>
-            <button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu" {...tid('btn-menu-close')}>
+            <button ref={drawerCloseRef} className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu" {...tid('btn-menu-close')}>
               <X size={20} aria-hidden="true" />
             </button>
           </div>
@@ -362,9 +391,10 @@ export default function QeLabApp() {
             Auth Lab
           </Link>
         </div>
+        </>
       )}
 
-      <main className="workspace" id="main-workspace" {...tid('main-workspace')}>
+      <main className="workspace" id="main-workspace" tabIndex={-1} {...tid('main-workspace')}>
         <div className="lab-strip" role="status" {...tid('sec-product-hero')}>
           <ShieldAlert size={16} aria-hidden="true" />
           <p>

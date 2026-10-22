@@ -24,6 +24,29 @@ html {
   scroll-padding-top: 116px;
 }
 
+.sr-only:focus,
+.sr-only:focus-visible {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 300;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  background: var(--session-text);
+  color: var(--session-bg);
+  border-radius: 6px;
+  font-family: var(--session-font);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
 .session-nav {
   position: fixed;
   top: 0;

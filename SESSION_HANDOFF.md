@@ -96,6 +96,33 @@ c:\Workspace\Personal\my-website\
 
 ---
 
+## Resume View Added — 2026-10-22
+
+A third public view now lives at `resume/` and opens at `https://sandeepsingh87.in/resume/` without a redirect. It joins the book and classic views on the home page.
+
+New files:
+
+- `resume/index.html` — semantic resume page, metadata, actions, mobile dock, no-JavaScript fallbacks.
+- `assets/resume.css` — two A4 sheets, desk, responsive reader, print rules.
+- `assets/resume.js` — download, print, and share actions with scoped analytics.
+- `resume/Sandeep-Singh-Resume.pdf` — static two-page A4 PDF, vector text.
+- `assets/og-resume.jpg` — 1200 x 630 social preview.
+- `resume/README.md` — content sources, metric gaps, PDF regeneration, and checks.
+
+Home integration:
+
+- Resume appears in both view switches (desktop and mobile) and the footer, not as a separate primary navigation item.
+- The home view switch uses a link for Resume, not a state button, so it has no `aria-pressed`.
+- The desktop navigation keeps all six section links from 1024px with a compact 16px link gap between 1024 and 1279, so the logo, links, Book/Classic/Resume switch, and theme toggle stay on one line. Between 1024 and 1199 the header CTA is hidden to make room for the switch; the hamburger menu (with its own switch) is used below 1024px. The breakpoint is 1024 in both `assets/styles.css` and `assets/site.js`.
+- The resume page does not load `book.js` or `book.css` and has no theme toggle. Dark mode changes the desk and chrome only; the sheet stays paper-light.
+- The two-page deck uses page 1 for the profile, competencies, Western Union, and Capgemini; page 2 carries the earlier roles, recognition, toolkit, education, and writing. The optional writing-examples line and Development row are omitted to keep page 2 on one sheet. No third page is generated.
+- Print uses native square list markers so the PDF text order stays logical for ATS; the screen keeps the custom brass markers.
+- The resume rail is hidden below 1280px. Resume switch links meet the 44px touch target on coarse pointers.
+
+Visible copy and print styles are the source of truth. After any change, regenerate the PDF and bump its query version. See `resume/README.md` for the full procedure.
+
+---
+
 ## Important Recent Decisions
 
 ### 1. Keep Static Site for Now

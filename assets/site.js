@@ -67,16 +67,64 @@
     const hamburger = document.getElementById('hamburger');
     const menu = document.getElementById('mobile-menu');
     if (!hamburger || !menu) return;
+    const nav = hamburger.closest('.nav');
+    const desktop = window.matchMedia('(min-width: 1024px)');
 
-    hamburger.addEventListener('click', () => {
-      const open = menu.classList.toggle('open');
+    function isOpen() {
+      return menu.classList.contains('open');
+    }
+
+    function setOpen(open, returnFocus) {
+      menu.classList.toggle('open', open);
       hamburger.setAttribute('aria-expanded', String(open));
+      hamburger.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      document.body.classList.toggle('nav-open', open);
+      if (nav) nav.classList.toggle('nav-open', open);
+      if (!open && returnFocus) hamburger.focus({ preventScroll: true });
+    }
+
+    hamburger.addEventListener('click', () => setOpen(!isOpen()));
+
+    menu.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      setOpen(false, true);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!isOpen()) return;
+      if (menu.contains(event.target) || hamburger.contains(event.target)) return;
+      setOpen(false);
+    });
+
+    desktop.addEventListener('change', (event) => {
+      if (event.matches && isOpen()) setOpen(false);
     });
 
     window.closeMobile = function closeMobile() {
-      menu.classList.remove('open');
-      hamburger.setAttribute('aria-expanded', 'false');
+      setOpen(false);
     };
+  }
+
+  function initNavScroll() {
+    const nav = document.querySelector('.nav--home');
+    if (!nav) return;
+    let ticking = false;
+
+    function update() {
+      nav.classList.toggle('is-scrolled', window.scrollY > 12);
+      ticking = false;
+    }
+
+    update();
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }, { passive: true });
   }
 
   function initScrollTop() {
@@ -109,46 +157,100 @@
 
   function initFeaturedPlaybook() {
     const container = document.querySelector('[data-featured-playbook]');
-    if (!container) return;
+    const bookContainer = document.querySelector('[data-book-playbook]');
+    if (!container && !bookContainer) return;
 
     const catalog = Array.isArray(window.LIBRARY) ? window.LIBRARY : [];
-    const featured = catalog
-      .filter((entry) => entry.featured)
-      .sort((a, b) => b.date.localeCompare(a.date));
-    const count = document.querySelector('[data-featured-count]');
+    const byLatest = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
+    const picks = [
+      ...catalog.filter((entry) => entry.featured),
+      ...catalog.filter((entry) => !entry.featured)
+    ].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || byLatest(a, b)).slice(0, 3);
 
-    if (count) count.textContent = String(featured.length);
-    container.innerHTML = '';
+    document.querySelectorAll('[data-featured-count]').forEach((node) => {
+      node.textContent = String(catalog.length);
+    });
+    document.querySelectorAll('[data-library-count]').forEach((node) => {
+      node.textContent = String(catalog.length);
+    });
 
-    if (!featured.length) {
-      const message = document.createElement('p');
-      message.className = 'playbook-feature__item-body';
-      message.textContent = 'New featured entries are coming soon.';
-      container.appendChild(message);
-      return;
+    if (container) {
+      container.innerHTML = '';
+
+      if (!picks.length) {
+        const message = document.createElement('p');
+        message.className = 'pb__empty';
+        message.textContent = 'New playbook entries are coming soon.';
+        container.appendChild(message);
+      } else {
+        picks.forEach((entry, index) => {
+          const link = document.createElement('a');
+          link.className = 'pb-item' + (entry.featured ? ' pb-item--featured' : '');
+          link.href = entry.file;
+          link.setAttribute('aria-label', 'Read ' + entry.title);
+
+          const num = document.createElement('span');
+          num.className = 'pb-item__num';
+          num.textContent = String(index + 1).padStart(2, '0');
+
+          const body = document.createElement('div');
+
+          const meta = document.createElement('p');
+          meta.className = 'pb-item__meta';
+          meta.textContent = (entry.featured ? 'Featured · ' : '') + entry.category + ' · ' + entry.duration;
+
+          const title = document.createElement('h3');
+          title.className = 'pb-item__title';
+          title.textContent = entry.title;
+
+          const desc = document.createElement('p');
+          desc.className = 'pb-item__desc';
+          desc.textContent = entry.description;
+
+          const arrow = document.createElement('span');
+          arrow.className = 'pb-item__arrow';
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.textContent = '↗';
+
+          body.append(meta, title, desc);
+          link.append(num, body, arrow);
+          container.appendChild(link);
+        });
+      }
     }
 
-    featured.slice(0, 3).forEach((entry, index) => {
-      const link = document.createElement('a');
-      link.className = 'playbook-feature__item' + (index === 0 ? ' playbook-feature__item--primary' : '');
-      link.href = entry.file;
-      link.setAttribute('aria-label', 'Read ' + entry.title);
+    if (bookContainer) {
+      bookContainer.innerHTML = '';
+      picks.forEach((entry, index) => {
+        const link = document.createElement('a');
+        link.className = 'book-entry';
+        link.href = entry.file;
+        link.setAttribute('aria-label', 'Read ' + entry.title);
 
-      const kicker = document.createElement('p');
-      kicker.className = 'playbook-feature__item-kicker';
-      kicker.textContent = entry.category + ' / ' + entry.duration;
+        const num = document.createElement('span');
+        num.className = 'book-entry__num';
+        num.textContent = String(index + 1).padStart(2, '0');
 
-      const title = document.createElement('h3');
-      title.className = 'playbook-feature__item-title';
-      title.textContent = entry.title;
+        const body = document.createElement('span');
 
-      const body = document.createElement('p');
-      body.className = 'playbook-feature__item-body';
-      body.textContent = entry.description;
+        const title = document.createElement('span');
+        title.className = 'book-entry__title';
+        title.textContent = entry.title;
 
-      link.append(kicker, title, body);
-      container.appendChild(link);
-    });
+        const meta = document.createElement('span');
+        meta.className = 'book-entry__meta';
+        meta.textContent = entry.category + ' · ' + entry.duration;
+
+        const arrow = document.createElement('span');
+        arrow.className = 'book-entry__arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+
+        body.append(title, meta);
+        link.append(num, body, arrow);
+        bookContainer.appendChild(link);
+      });
+    }
   }
 
   function initToc() {
@@ -185,6 +287,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initThemeToggle();
     initMobileNav();
+    initNavScroll();
     initScrollTop();
     initReadingProgress();
     initFeaturedPlaybook();

@@ -22,6 +22,9 @@ export default function MoneyTransferLab() {
   const [loginMode, setLoginMode] = useState('password');
   const [loginCardKey, setLoginCardKey] = useState(0);
   const toastTimer = useRef(null);
+  const menuButtonRef = useRef(null);
+  const drawerRef = useRef(null);
+  const drawerCloseRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -32,6 +35,38 @@ export default function MoneyTransferLab() {
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const trigger = menuButtonRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    drawerCloseRef.current?.focus();
+    function onKey(event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const nodes = drawerRef.current?.querySelectorAll('a[href], button:not([disabled])');
+      if (!nodes || !nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [menuOpen]);
 
   function showToast(message, tone = 'success') {
     const text = String(message || '').trim();
@@ -77,6 +112,8 @@ export default function MoneyTransferLab() {
 
   return (
     <div className={`app-shell mt-theme ${theme}`} {...tid('app-shell-mt')}>
+      <a className="skip-link" href="#main-money-transfer">Skip to content</a>
+      <h1 className="sr-only">Money Transfer Lab</h1>
       <header className="topbar" {...tid('hdr-mt-topbar')}>
         <Link className="brand" to="/" {...tid('lnk-brand-home')}>
           <span className="brand-mark">QE</span>
@@ -108,10 +145,11 @@ export default function MoneyTransferLab() {
           >
             <Sparkles size={18} aria-hidden="true" />
           </button>
-          <a className="link-button" href="../index.html" {...tid('lnk-main-site')}>
+          <a className="link-button" href="/" {...tid('lnk-main-site')}>
             Main site <ExternalLink size={15} aria-hidden="true" />
           </a>
           <button
+            ref={menuButtonRef}
             className="icon-button mobile-only"
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
@@ -123,10 +161,12 @@ export default function MoneyTransferLab() {
       </header>
 
       {menuOpen ? (
-        <div className="mobile-drawer" role="dialog" aria-label="Mobile menu" {...tid('dlg-mobile-menu')}>
+        <>
+        <div className="drawer-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+        <div ref={drawerRef} className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile menu" {...tid('dlg-mobile-menu')}>
           <div className="drawer-head">
             <strong>Testing Lab</strong>
-            <button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu" {...tid('btn-menu-close')}>
+            <button ref={drawerCloseRef} className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu" {...tid('btn-menu-close')}>
               <X size={20} aria-hidden="true" />
             </button>
           </div>
@@ -137,9 +177,10 @@ export default function MoneyTransferLab() {
             Auth Lab
           </Link>
         </div>
+        </>
       ) : null}
 
-      <main className="workspace mt-workspace" {...tid('main-money-transfer')}>
+      <main className="workspace mt-workspace" id="main-money-transfer" tabIndex={-1} {...tid('main-money-transfer')}>
         <LabStrip />
 
         {logoutNotice ? (

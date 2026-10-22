@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#14365a">
   <title>QE Playbook — Sandeep Singh</title>
   <meta name="description" content="Sandeep Singh's QE Playbook — practical guides, training notes, course learnings, and project insights from 18+ years in Quality Engineering." />
+  <link rel="canonical" href="https://sandeepsingh87.in/library.html" />
   <meta property="og:title" content="QE Playbook — Sandeep Singh" />
   <meta property="og:description" content="Practical guides, training notes, course learnings, and project insights from 18+ years in Quality Engineering." />
   <meta property="og:url" content="https://sandeepsingh87.in/library.html" />
@@ -20,8 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css">
-  <link rel="stylesheet" href="assets/library.css">
+  <link rel="stylesheet" href="assets/styles.css?v=20261022f">
+  <link rel="stylesheet" href="assets/library.css?v=20261022a">
 
 </head>
 <body>
@@ -55,7 +56,7 @@
           </svg>
         </button>
         <a href="index.html#contact" class="nav__cta">Get in Touch</a>
-        <button class="nav__hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false">
+        <button class="nav__hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M3 12h18M3 6h18M3 18h18"/>
           </svg>
@@ -64,9 +65,9 @@
     </div>
     <div class="nav__mobile" id="mobile-menu" role="navigation" aria-label="Mobile navigation">
       <ul class="nav__mobile-links" role="list">
-        <li><a href="index.html#about" onclick="closeMobile()">About</a></li>
-        <li><a href="index.html#experience" onclick="closeMobile()">Experience</a></li>
-        <li><a href="index.html#skills" onclick="closeMobile()">Skills</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#experience">Experience</a></li>
+        <li><a href="index.html#skills">Skills</a></li>
         <li><a href="library.html" onclick="closeMobile()">QE Playbook</a></li>
         <li><a href="testing-lab/" onclick="closeMobile()">Testing Lab</a></li>
         <li><a href="index.html#contact" onclick="closeMobile()">Contact</a></li>
@@ -127,7 +128,7 @@
   </div>
 
   <!-- MAIN CONTENT -->
-  <main id="main" class="library-main">
+  <main id="main" class="library-main" tabindex="-1">
     <div class="container">
 
       <div class="results-header">
@@ -145,6 +146,22 @@
         <p class="all-label" id="all-label">All Playbook Entries</p>
         <div class="all-grid" id="all-grid"></div>
       </div>
+
+      <noscript>
+        <div class="noscript-list">
+          <p class="all-label">All Playbook Entries</p>
+          <p class="noscript-list__note">Search and filtering need JavaScript. Every entry remains available below.</p>
+          <ul>
+            <li><a href="sessions/teamwork-collection-learning-camp-pune-2026.html">Teamwork Collection Learning Camp, Pune — Hands-on Guide</a></li>
+            <li><a href="sessions/ace-pune-team26-recap.html">Atlassian Community Event Pune Team 2026 Recap — Human and Artificial Intelligence Collaboration at Scale</a></li>
+            <li><a href="sessions/arteta-work-culture-playbook.html">Trust the Process - Work Culture Playbook</a></li>
+            <li><a href="sessions/website-hosting-tutorial.html">Host Your Website for Free — Step by Step Guide</a></li>
+            <li><a href="sessions/atlassian-training.html">Atlassian Infrastructure Deep Dive</a></li>
+            <li><a href="sessions/getting-started-with-playwright-2026.html">Getting Started with Playwright in 2026</a></li>
+            <li><a href="sessions/why-qe-is-not-just-testing.html">Why Quality Engineering is Not Just Testing</a></li>
+          </ul>
+        </div>
+      </noscript>
 
       <!-- Empty state -->
       <div class="empty-state" id="empty-state" role="status">
@@ -184,9 +201,9 @@
   </button>
 
   <!-- Load catalog -->
-  <script src="library-data.js?v=20260823"></script>
+  <script src="library-data.js?v=20261022a"></script>
   <script src="assets/analytics.js" defer></script>
-  <script src="assets/site.js?v=20260621"></script>
+  <script src="assets/site.js?v=20261022e"></script>
 
   <script>
   // ── Library engine ──

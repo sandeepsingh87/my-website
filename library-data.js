@@ -8,22 +8,22 @@
 window.LIBRARY = [
   {
     id: "teamwork-collection-learning-camp-pune-2026",
-    title: "Teamwork Collection Learning Camp, Pune - Hands-on Guide",
+    title: "Teamwork Collection Learning Camp, Pune — Hands-on Guide",
     category: "Workshop",
     date: "2026-08-19",
     duration: "25 min read",
-    description: "A detailed attendee guide to the Teamwork Collection Learning Camp in Pune: the day timeline, Jira Coding Agent lab, Teamwork Eats deployment, practical prompts, rollout guardrails, and Champion Pack resources.",
+    description: "A detailed guide to the Teamwork Collection Learning Camp in Pune: the full day's schedule, a hands-on lab with the Jira Coding Agent, the Teamwork Eats exercise, practical prompts, safe rollout practices, and Champion Pack resources.",
     tags: ["Atlassian", "Jira", "Confluence", "Loom", "Rovo", "AI Agents", "ACE Pune"],
     file: "sessions/teamwork-collection-learning-camp-pune-2026.html",
     featured: true
   },
   {
     id: "ace-pune-team26-recap",
-    title: "ACE Pune Team '26 Recap - Human-AI Collaboration at Scale",
+    title: "Atlassian Community Event Pune Team 2026 Recap — Human and Artificial Intelligence Collaboration at Scale",
     category: "Session",
     date: "2026-06-14",
     duration: "30 min read",
-    description: "A complete recap of the Atlassian Community Pune Team '26 event covering Teamwork Graph, Rovo, AI Ops, Service Collection, Product Collection, partner demos, key quotes, use cases, takeaways, and next steps.",
+    description: "A complete summary of the Atlassian Community Pune Team 2026 event covering Teamwork Graph, Rovo, artificial intelligence operations, Service Collection, Product Collection, partner demonstrations, key quotes, use cases, takeaways, and next steps.",
     tags: ["Atlassian", "ACE Pune", "Team '26", "Rovo", "AI", "Teamwork Graph"],
     file: "sessions/ace-pune-team26-recap.html",
     featured: false
@@ -45,7 +45,7 @@ window.LIBRARY = [
     category: "Training",
     date: "2026-05-18",
     duration: "20 min read",
-    description: "A practical walkthrough for hosting a personal website with GitHub, Cloudflare Pages, and a custom domain, including setup, DNS, and update workflow.",
+    description: "A practical walkthrough for hosting a personal website with GitHub, Cloudflare Pages, and a custom domain, including setup, Domain Name System records, and the update process.",
     tags: ["Website Hosting", "GitHub", "Cloudflare Pages", "Custom Domain", "Deployment"],
     file: "sessions/website-hosting-tutorial.html",
     featured: true

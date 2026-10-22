@@ -1,12 +1,16 @@
 # Sandeep Singh — Personal Website
 
-This repository contains the source for a static personal website created by Sandeep Singh. The site is built with plain HTML, CSS, and JavaScript, and includes a home page, the QE Playbook, a Testing Lab demo app, and useful links/resources.
+This repository contains the source for a static personal website created by Sandeep Singh. The site is built with plain HTML, CSS, and JavaScript, and includes a home page with book and classic views, a resume view, the QE Playbook, a Testing Lab demo app, and useful links/resources.
 
 Live site: [sandeepsingh87.in](https://sandeepsingh87.in/)
 
 ## Project overview
 
-- `index.html` — personal landing page for Sandeep Singh, featuring a professional profile, experience highlights, and navigation to other site sections.
+- `index.html` — personal landing page for Sandeep Singh, featuring a professional profile, experience highlights, and navigation to other site sections. The page offers a book view and a classic view, switched from the home page.
+- `resume/` — third public view at `/resume/`, with a two-page A4 resume, print and download actions, and a static PDF.
+- `assets/resume.css`, `assets/resume.js` — resume sheets, responsive reader, print styles, and resume actions/analytics.
+- `assets/og-resume.jpg` — 1200 x 630 social preview for the resume page.
+- `resume/README.md` — resume sources, fact-check notes, content gaps, and PDF regeneration steps.
 - `library.html` — QE Playbook page that displays session notes, training material, and learning resources using `library-data.js`.
 - `links.html` — redirect page that sends visitors to `library.html`.
 - `library-data.js` — data source for the QE Playbook catalog, including session metadata, descriptions, tags, and file links.
@@ -31,9 +35,18 @@ Live site: [sandeepsingh87.in](https://sandeepsingh87.in/)
 ## How to use
 
 1. Open `index.html` in a browser to view the homepage.
-2. Open `library.html` to explore the QE Playbook and session notes.
-3. Open `testing-lab/` to try the interactive QE demo app.
-4. Update `library-data.js` to add new Playbook entries and link them to pages in `sessions/`.
+2. Open `resume/` or click Resume in the home navigation to view the two-page resume.
+3. Open `library.html` to explore the QE Playbook and session notes.
+4. Open `testing-lab/` to try the interactive QE demo app.
+5. Update `library-data.js` to add new Playbook entries and link them to pages in `sessions/`.
+
+## Resume view and PDF
+
+The resume is a static page at `resume/index.html` with two exact A4 sheets for screen and print. The top bar and the mobile dock offer Download PDF, Print, and Share. Print calls the browser print dialog; the download action serves `resume/Sandeep-Singh-Resume.pdf`. The PDF is a real, selectable-text two-page artifact, not a screenshot, and contains no browser header or footer.
+
+Visible copy and print styles are the source of truth. After any copy or layout change, regenerate the PDF and bump its query version in `resume/index.html`. Full instructions, content sources, known metric gaps, and acceptance checks are in `resume/README.md`.
+
+The site keeps no build step and no PDF dependency. Use the browser print dialog or a local headless Chrome/Edge print with A4, margins none, scale 100%, background graphics on, and headers and footers off.
 
 ## Adding a new session page
 
@@ -137,7 +150,8 @@ Use a normal browser without an ad blocker when testing, then wait a few minutes
 2. Open https://sandeepsingh87.in/library.html
 3. Open any page under `/sessions/`
 4. Open https://sandeepsingh87.in/testing-lab/
-5. Check Cloudflare (counts), GA4 Realtime (this visit), Clarity later the same day (recordings)
+5. Open https://sandeepsingh87.in/resume/
+6. Check Cloudflare (counts), GA4 Realtime (this visit), Clarity later the same day (recordings)
 
 ### Custom events
 
@@ -153,6 +167,9 @@ All custom events go through `window.Analytics.track(name, params)`. Pages shoul
 | `login_success` | Login succeeded (`method`: `password` or `otp`) |
 | `registration_started` | User begins creating a test account |
 | `registration_success` | Test account or QE lab profile saved (`surface` only) |
+| `resume_download` | Resume PDF download link clicked (`format`: `pdf`) |
+| `resume_print` | Resume print action used (`format`: `a4`) |
+| `resume_share` | Resume link shared or copied (`method`: `native` or `clipboard`) |
 
 Sensitive user-entered values are never sent: no passwords, OTPs, emails, phone numbers, card, or bank details. `Analytics.track` also drops parameter keys/values that look like those fields.
 
