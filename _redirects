@@ -1,9 +1,11 @@
 # Testing Lab is a single-page app (react-router, basename /testing-lab).
 # Only index.html files exist on disk, so a refresh or shared link to a
-# deep route would otherwise miss the app. Rules are explicit (no splat over
-# /testing-lab/assets/) so real files are never rewritten.
-/testing-lab/money-transfer/transfer      /testing-lab/money-transfer/index.html  200
-/testing-lab/money-transfer/receiver      /testing-lab/money-transfer/index.html  200
-/testing-lab/money-transfer/amount        /testing-lab/money-transfer/index.html  200
-/testing-lab/money-transfer/review        /testing-lab/money-transfer/index.html  200
-/testing-lab/money-transfer/receipt/*     /testing-lab/money-transfer/index.html  200
+# deep route would otherwise miss the app. Rules name each route (no splat
+# over /testing-lab/assets/) so real files are never rewritten. Targets use
+# the folder path, not index.html, because Cloudflare answers a rewrite to an
+# .html file with a 308 to the clean URL.
+/testing-lab/money-transfer/transfer      /testing-lab/money-transfer/  200
+/testing-lab/money-transfer/receiver      /testing-lab/money-transfer/  200
+/testing-lab/money-transfer/amount        /testing-lab/money-transfer/  200
+/testing-lab/money-transfer/review        /testing-lab/money-transfer/  200
+/testing-lab/money-transfer/receipt/:ref  /testing-lab/money-transfer/  200
