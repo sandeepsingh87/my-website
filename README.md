@@ -21,6 +21,7 @@ Live site: [sandeepsingh87.in](https://sandeepsingh87.in/)
 - `scripts/add-session-shell.js` — helper script that adds the shared header, footer, reading progress bar, and site JavaScript to generated session HTML files.
 - `sitemap.xml`, `robots.txt`, `manifest.json`, `favicon.svg` — SEO and PWA basics.
 - `privacy.html`, `assets/privacy.css` — what the site measures (Cloudflare, Clarity, GA4) and how to opt out. Update it if analytics providers change in `assets/analytics.js`.
+- `404.html` — real 404 page. Without it, Cloudflare Pages answers unknown URLs with the home page and a 200.
 - `_redirects` — Cloudflare Pages rewrites so Testing Lab deep links (`/testing-lab/money-transfer/transfer`, etc.) load the app after a refresh.
 - `scripts/build-site.mjs` — copies only public files into `dist/` so internal notes, prompts and sources are not deployed.
 - `blog/` — directory reserved for future blog content (currently unused).

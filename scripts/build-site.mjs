@@ -13,7 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
 
 const FILES = [
-  'index.html', 'library.html', 'links.html', 'privacy.html', 'library-data.js',
+  'index.html', '404.html', 'library.html', 'links.html', 'privacy.html', 'library-data.js',
   'favicon.svg', 'manifest.json', 'profile.jpg', 'profile.webp',
   'robots.txt', 'sitemap.xml', '_redirects'
 ];
