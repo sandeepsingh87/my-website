@@ -20,6 +20,9 @@ Live site: [sandeepsingh87.in](https://sandeepsingh87.in/)
 - `assets/session-shell.css` — reusable shell styles for generated session pages.
 - `scripts/add-session-shell.js` — helper script that adds the shared header, footer, reading progress bar, and site JavaScript to generated session HTML files.
 - `sitemap.xml`, `robots.txt`, `manifest.json`, `favicon.svg` — SEO and PWA basics.
+- `privacy.html`, `assets/privacy.css` — what the site measures (Cloudflare, Clarity, GA4) and how to opt out. Update it if analytics providers change in `assets/analytics.js`.
+- `_redirects` — Cloudflare Pages rewrites so Testing Lab deep links (`/testing-lab/money-transfer/transfer`, etc.) load the app after a refresh.
+- `scripts/build-site.mjs` — copies only public files into `dist/` so internal notes, prompts and sources are not deployed.
 - `blog/` — directory reserved for future blog content (currently unused).
 - `sessions/` — directory containing session and training note pages.
 - `sessions/_session-template.html` — starter template for new session pages.
@@ -178,3 +181,7 @@ Sensitive user-entered values are never sent: no passwords, OTPs, emails, phone 
 - The site is static and does not require a server to run locally.
 - The site is published via GitHub + Cloudflare Pages at `sandeepsingh87.in`.
 - See `SESSION_HANDOFF.md` for detailed project context for AI-assisted editing sessions.
+
+## Deploying
+
+Cloudflare Pages settings: build command `node scripts/build-site.mjs`, build output directory `dist`. The script uses an allowlist, so a new top-level page or folder must be added to `FILES` or `DIRS` in `scripts/build-site.mjs` or it will not be published. Preview locally with `node scripts/build-site.mjs`, then serve `dist/` (for example `python -m http.server 8000 --directory dist`).

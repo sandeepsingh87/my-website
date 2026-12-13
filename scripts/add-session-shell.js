@@ -76,6 +76,7 @@ ensureBeforeBodyClose(`  <footer class="session-footer">
       <ul class="session-footer__links">
         <li><a href="/">Home</a></li>
         <li><a href="../library.html">QE Playbook</a></li>
+        <li><a href="../privacy.html">Privacy</a></li>
         <li><a href="mailto:mailsandeeps3@gmail.com">Email</a></li>
       </ul>
     </div>
