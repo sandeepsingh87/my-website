@@ -11,8 +11,8 @@ window.LIBRARY = [
     title: "Atlassian Community-Led Conference, Pune: A Quality Engineer's Recap",
     category: "Session",
     date: "2026-12-05",
-    duration: "8 min read",
-    description: "A short, plain-language recap of the Atlassian Community-Led Conference in Pune: why context matters for AI, how Jira clean-up works, three partner talks, calmer incident handling, and four habits for quality engineering teams.",
+    duration: "3 min read",
+    description: "A three-minute recap of the Atlassian Community-Led Conference in Pune: why context matters for AI, Jira clean-up, three partner talks, calmer incidents, a question from the floor, and four habits for quality teams.",
     tags: ["Atlassian", "Rovo", "Jira", "AI at Work", "Incident Management", "ACE Pune"],
     file: "sessions/ace-pune-community-conference-dec-2026.html",
     featured: true
