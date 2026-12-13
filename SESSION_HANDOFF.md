@@ -1,5 +1,5 @@
 # Session Handoff — Sandeep Singh Personal Website
-**Date:** 2026-08-02  
+**Date:** 2026-12-13 (originally written 2026-08-02)  
 **Use this as starting context in the next AI session.**
 
 ---
@@ -10,16 +10,17 @@
 `c:\Workspace\Personal\my-website` (also cloned on Mac at `/Users/sandeepsingh/my-website`)
 
 ### Site Type
-Static personal website built with plain HTML, CSS, and JavaScript.
+Static personal website built with plain HTML, CSS, and JavaScript. There is no bundler; deploys run one small copy script (`scripts/build-site.mjs`) that publishes only an allowlist of files.
 
 There is no Astro/Next/build pipeline for the main site. A previous incomplete Astro attempt was removed. The site should be treated as a static site unless the user explicitly asks to migrate frameworks again.
 
 The `testing-lab/` subfolder is a separate Vite + React app with its own `package.json` and publish workflow.
 
 ### Git State
-- Current branch: `main`
-- Remote tracking: `origin/main` (`https://github.com/sandeepsingh87/my-website.git`)
-- Latest commit: run `git log --oneline -1` before editing (was `b19c674` as of 2026-08-02)
+- Branches: `main` (production) and `develop` (working branch). All other branches were deleted on 2026-12-13.
+- Remote: `origin` at `https://github.com/sandeepsingh87/my-website.git`
+- Latest commit: run `git log --oneline -1` before editing (was `58ca82f` on 2026-12-13, same on `main` and `develop`).
+- Work on `develop`, never directly on `main`. See "Deploy And Branching" below.
 
 Before making changes, always run:
 
@@ -65,6 +66,10 @@ c:\Workspace\Personal\my-website\
 ├── library.html                       # QE Playbook page
 ├── library-data.js                    # Data source for Playbook cards (7 entries)
 ├── links.html                         # Redirect to library.html
+├── privacy.html                       # Privacy page (analytics providers, opt-out)
+├── 404.html                           # Not-found page (noindex, root-absolute paths)
+├── _redirects                         # Cloudflare Pages rewrites for Testing Lab deep routes
+├── resume/                            # Resume view and PDF (see Resume View section)
 ├── sitemap.xml, robots.txt            # SEO (Archive/ disallowed in robots.txt)
 ├── manifest.json, favicon.svg         # PWA basics
 ├── profile.webp, profile.jpg          # Profile images
@@ -75,10 +80,12 @@ c:\Workspace\Personal\my-website\
 │   ├── home.css                       # Home page styles
 │   ├── library.css                    # QE Playbook page styles
 │   ├── session-shell.css              # Shared styles for session/article pages
+│   ├── privacy.css                    # Privacy and 404 page styles
 │   └── site.js                        # Theme toggle, mobile nav, scroll top, TOC, copy code
 ├── scripts/
-│   └── add-session-shell.js           # Adds shared shell to generated session HTML
-├── testing-lab/                       # Vite + React QE demo app (see testing-lab/docs/)
+│   ├── add-session-shell.js           # Adds shared shell to generated session HTML
+│   └── build-site.mjs                 # Builds dist/ with public files only (used by Cloudflare)
+├── testing-lab/                       # Vite + React QE demo app; only built output is published
 ├── sessions/
 │   ├── _session-template.html
 │   ├── planned-entries.md
@@ -120,6 +127,38 @@ Home integration:
 - The resume rail is hidden below 1280px. Resume switch links meet the 44px touch target on coarse pointers.
 
 Visible copy and print styles are the source of truth. After any change, regenerate the PDF and bump its query version. See `resume/README.md` for the full procedure.
+
+---
+
+## Deploy And Branching — Updated 2026-12-13
+
+Hosting: Cloudflare Pages, project `my-website`, connected to GitHub.
+
+- `main` is the production branch. A push to `main` builds and goes live at `https://sandeepsingh87.in`.
+- `develop` is the working branch. A push builds a preview at `https://develop.my-website-bfk.pages.dev`. (`my-website.pages.dev` belongs to someone else; the project subdomain is `my-website-bfk`.)
+- Flow: commit on `develop`, push, check the preview, then fast-forward `main` to `develop` and push. Do not commit straight to `main`.
+- Earlier practice (a temporary branch pushed straight to `main`) is retired. `harkbranch` and `Analytics` were merged and deleted.
+- Cloudflare build settings live in the dashboard, not the repo: framework None, build command `node scripts/build-site.mjs`, output directory `dist`, root directory blank. Settings apply from the next build.
+- `scripts/build-site.mjs` uses an allowlist. **A new top-level page or folder is not published until it is added to `FILES` or `DIRS`.** All `.md` files, `scripts/`, `.agents/`, `.cursor/`, `skills-lock.json`, `sessions/_session-template.html` and the Testing Lab source and docs are intentionally not published. Before 2026-12-13 the whole repo root was deployed and `SESSION_HANDOFF.md` was publicly readable.
+- Cloudflare serves clean URLs (`/privacy.html` redirects to `/privacy`), and `404.html` gives unknown URLs a real 404.
+- `_redirects` rewrites Testing Lab deep routes to the app. Targets must be the folder path (`/testing-lab/money-transfer/`), not `index.html`, or Cloudflare answers with a 308. Add a rule when a new app route is added.
+- Previews build with the same dashboard settings as production.
+
+## Audit Fixes — 2026-12-13
+
+- Added `privacy.html` (Cloudflare Web Analytics, Microsoft Clarity, GA4, local storage, Google Fonts, opt-out) with a Privacy link in the footers of home, Playbook, all session pages, the session template and `add-session-shell.js`. There is no consent banner; analytics load on every visit. A consent gate is a possible future change in `assets/analytics.js`.
+- Added `_redirects`, `404.html` and `scripts/build-site.mjs` (see above). Sitemap now lists `/privacy.html` and `/testing-lab/money-transfer/`.
+
+Open items from the same audit, not yet done:
+
+- `og:image` / `twitter:card` and image dimensions missing on `getting-started-with-playwright-2026.html` and `why-qe-is-not-just-testing.html`; the session template also lacks canonical and `og:image`.
+- Only 2 of 7 session articles have `Article` JSON-LD.
+- `sitemap.xml` `lastmod` dates are hand-maintained and partly stale.
+- Testing Lab `dev.html` has no canonical, Open Graph tags or `<h1>`.
+- Playbook filter chips lack `aria-pressed`; `library.html` builds cards with `innerHTML` (safe today because the data is trusted).
+- `ace-pune`, `arteta` and `atlassian-training` pages do not load `session-shell.css`.
+- `Archive/` has broken links (it is disallowed in `robots.txt`).
+- "18+ years" is hard-coded in several places.
 
 ---
 
@@ -368,8 +407,8 @@ http://127.0.0.1:8000/library.html
    - ~~`robots.txt`~~ ✓ (includes `Disallow: /Archive/`)
    - ~~`sitemap.xml`~~ ✓
    - Session-level canonical + OG tags on all 7 articles ✓
-   - Still todo: JSON-LD Person/Website schema on home
-   - Still todo: dedicated OG image (1200×630) instead of profile photo
+   - ~~JSON-LD Person schema on home~~ ✓ (also on resume and two session pages)
+   - ~~dedicated OG image (1200×630)~~ ✓ for home and resume (`assets/og-home.jpg`, `assets/og-resume.jpg`)
 
 2. PWA basics (done):
    - ~~`manifest.json`~~ ✓
@@ -387,8 +426,7 @@ http://127.0.0.1:8000/library.html
    - Keep all session metadata in `library-data.js`
 
 ### Low Priority
-1. Add analytics only if the user wants it:
-   - Plausible or Umami preferred over heavy analytics
+1. Analytics are already live (`assets/analytics.js`: Cloudflare Web Analytics, Clarity, GA4) and disclosed on `privacy.html`. Keep that page in step if providers change.
 
 2. Consider framework migration later:
    - Astro is still a good future fit
@@ -401,8 +439,8 @@ http://127.0.0.1:8000/library.html
 1. Do not start an Astro/Next/Tailwind migration without explicit approval.
 2. Do not delete or rewrite `sessions/` content casually.
 3. Keep `library.html` URL unless the user explicitly approves a redirect/rename plan.
-4. Preserve `legacy` branch.
-5. Always check `git status` before editing.
+4. Do not recreate or force-push over `main`; it is the live site. (The old `legacy` branch no longer exists.)
+5. Always check `git status` before editing, and work on `develop`.
 6. If there are uncommitted user changes, do not overwrite or revert them.
 7. The site uses static relative links, so check links in local static server.
 8. If changing nav labels, update all relevant files:

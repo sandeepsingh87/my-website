@@ -50,7 +50,7 @@ The resume is a static page at `resume/index.html` with two exact A4 sheets for 
 
 Visible copy and print styles are the source of truth. After any copy or layout change, regenerate the PDF and bump its query version in `resume/index.html`. Full instructions, content sources, known metric gaps, and acceptance checks are in `resume/README.md`.
 
-The site keeps no build step and no PDF dependency. Use the browser print dialog or a local headless Chrome/Edge print with A4, margins none, scale 100%, background graphics on, and headers and footers off.
+The site has no bundler and no PDF dependency (deploys run only the small copy step described under Deploying). Use the browser print dialog or a local headless Chrome/Edge print with A4, margins none, scale 100%, background graphics on, and headers and footers off.
 
 ## Adding a new session page
 
@@ -119,7 +119,7 @@ Configure in `assets/analytics.js`:
 
 ### How to view analytics data
 
-Deploy the `Analytics` branch (or merge to the branch Cloudflare Pages builds) before expecting Clarity or GA4 hits.
+Merge to `main` (the production branch) before expecting Clarity or GA4 hits on the live site; see Deploying below.
 
 Use a normal browser without an ad blocker when testing, then wait a few minutes (Clarity recordings can take longer the first time).
 
@@ -185,4 +185,50 @@ Sensitive user-entered values are never sent: no passwords, OTPs, emails, phone 
 
 ## Deploying
 
-Cloudflare Pages settings: build command `node scripts/build-site.mjs`, build output directory `dist`. The script uses an allowlist, so a new top-level page or folder must be added to `FILES` or `DIRS` in `scripts/build-site.mjs` or it will not be published. Preview locally with `node scripts/build-site.mjs`, then serve `dist/` (for example `python -m http.server 8000 --directory dist`).
+Hosting is Cloudflare Pages (project `my-website`), connected to the GitHub repository.
+
+### Branches
+
+| Branch | Purpose |
+|---|---|
+| `main` | Production. Every push to `main` builds and goes live at https://sandeepsingh87.in. |
+| `develop` | Working branch. Every push builds a preview at https://develop.my-website-bfk.pages.dev. |
+
+Workflow: commit and push on `develop`, check the preview, then merge `develop` into `main` to publish.
+
+```sh
+git switch develop
+# ...edit, commit, push, check the preview...
+git switch main && git pull --ff-only origin main
+git merge --ff-only develop && git push origin main
+git switch develop
+```
+
+Do not commit straight to `main`. For a larger change, branch from `develop` (for example `feature/short-name`); Cloudflare Pages normally gives other pushed branches a preview URL of the form `<branch>.my-website-bfk.pages.dev` (confirmed for `develop`; check the deployment's check run on GitHub for the exact URL).
+
+### Build settings (Cloudflare dashboard)
+
+These live in the dashboard, not in the repo (Workers & Pages, my-website, Settings, Builds):
+
+- Framework preset: None
+- Build command: `node scripts/build-site.mjs`
+- Build output directory: `dist`
+- Production branch: `main`
+- Root directory: blank
+
+`scripts/build-site.mjs` copies only an allowlist of public files into `dist/` (git-ignored). Handoff notes, prompts, `scripts/`, the Testing Lab source and docs, and all `.md` files are never published. **A new top-level page or folder must be added to `FILES` or `DIRS` in the script or it will not be published.**
+
+Preview the real output locally:
+
+```sh
+node scripts/build-site.mjs
+python -m http.server 8000 --directory dist
+```
+
+### Hosting behaviour to know
+
+- Cloudflare Pages serves clean URLs: `/privacy.html` redirects (308) to `/privacy`. Internal links using `.html` still work.
+- `404.html` is the not-found page. Without it, unknown URLs would return the home page with a 200.
+- `_redirects` rewrites Testing Lab deep routes (`/testing-lab/money-transfer/transfer` and so on) to the app so a refresh works. Add a rule there when a new app route is added in `testing-lab/src/main.jsx`.
+- After a settings change, push a new commit or choose Retry deployment; settings apply from the next build.
+- The Testing Lab is built separately: `cd testing-lab && npm run publish:static` writes the built files that are committed under `testing-lab/`.
